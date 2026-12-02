@@ -840,17 +840,27 @@ export default function PresupuestoManual() {
 
     // ── ADICIONALES ───────────────────────────────────────────────
     if (itemsAdicionales.length > 0) {
-      const bodyAdicionales: any[][] = itemsAdicionales.map((item) => [
-        item.codigo ? String(item.codigo) : "",
-        item.nombre,
-        String(seleccionados[item.id] || 1),
-      ]);
+      const bodyAdicionales: any[][] = itemsAdicionales.map((item) => {
+        const cant = seleccionados[item.id] || 1;
+        const precioUtil = Math.round(item.valor_venta * (1 + utilidadPct / 100));
+        return [
+          item.codigo ? String(item.codigo) : "",
+          item.nombre,
+          String(cant),
+          item.valor_venta > 0 ? cop(precioUtil) : "A convenir",
+          item.valor_venta > 0 ? cop(precioUtil * cant) : "A convenir",
+        ];
+      });
+      bodyAdicionales.push([
+        { content: "Subtotal adicionales", colSpan: 4, styles: { halign: "right" as const, fontStyle: "bold" as const, fillColor: [245, 245, 243] } },
+        { content: cop(subtotalAdicionales), styles: { halign: "right" as const, fontStyle: "bold" as const, fillColor: [245, 245, 243] } },
+      ] as any);
 
       autoTable(doc, {
         startY: currentY,
         head: [
-          [{ content: "ADICIONALES", colSpan: 3, styles: { halign: "left" as const, fillColor: [40, 40, 40], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 } }],
-          ["Cód.", "Ítem", "Cant."],
+          [{ content: "ADICIONALES", colSpan: 5, styles: { halign: "left" as const, fillColor: [40, 40, 40], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 } }],
+          ["Cód.", "Ítem", "Cant.", `Vlr. Unit. (+${utilidadPct}%)`, "Total"],
         ],
         body: bodyAdicionales,
         theme: "grid",
@@ -860,6 +870,8 @@ export default function PresupuestoManual() {
           0: { cellWidth: 14, halign: "center" as const },
           1: { cellWidth: "auto" as const },
           2: { cellWidth: 14, halign: "center" as const },
+          3: { cellWidth: 28, halign: "right" as const },
+          4: { cellWidth: 28, halign: "right" as const },
         },
         alternateRowStyles: { fillColor: [250, 250, 249] },
         margin: { left: 12, right: 12 },
@@ -874,13 +886,19 @@ export default function PresupuestoManual() {
       const bodyPersonalizados: any[][] = personalizadosParaPDF.map((item) => [
         item.nombre,
         String(item.cantidad || 1),
+        cop(item.precio),
+        cop(item.precio * item.cantidad),
       ]);
+      bodyPersonalizados.push([
+        { content: "Subtotal personalizados", colSpan: 3, styles: { halign: "right" as const, fontStyle: "bold" as const, fillColor: [230, 238, 250] } },
+        { content: cop(subtotalManuales), styles: { halign: "right" as const, fontStyle: "bold" as const, fillColor: [230, 238, 250] } },
+      ] as any);
 
       autoTable(doc, {
         startY: currentY,
         head: [
-          [{ content: "ITEMS PERSONALIZADOS", colSpan: 2, styles: { halign: "left" as const, fillColor: [40, 40, 40], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 } }],
-          ["Ítem", "Cant."],
+          [{ content: "ITEMS PERSONALIZADOS", colSpan: 4, styles: { halign: "left" as const, fillColor: [40, 40, 40], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 } }],
+          ["Ítem", "Cant.", "Vlr. Unit.", "Total"],
         ],
         body: bodyPersonalizados,
         theme: "grid",
@@ -889,6 +907,8 @@ export default function PresupuestoManual() {
         columnStyles: {
           0: { cellWidth: "auto" as const },
           1: { cellWidth: 14, halign: "center" as const },
+          2: { cellWidth: 28, halign: "right" as const },
+          3: { cellWidth: 28, halign: "right" as const },
         },
         alternateRowStyles: { fillColor: [250, 250, 249] },
         margin: { left: 12, right: 12 },
