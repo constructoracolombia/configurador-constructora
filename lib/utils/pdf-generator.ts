@@ -376,7 +376,21 @@ export async function generarCotizacionPDF(data: CotizacionData): Promise<Blob> 
       currentY += 5;
     });
 
-    currentY += 3;
+    currentY += 2;
+    doc.setDrawColor(...COLORS.gold);
+    doc.setLineWidth(0.3);
+    doc.line(margin, currentY, pageWidth - margin, currentY);
+    currentY += 5;
+    doc.setTextColor(...COLORS.textSecondary);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text("Subtotal adicionales", margin + 2, currentY);
+    doc.setTextColor(...COLORS.gold);
+    doc.setFont("helvetica", "bold");
+    const subtotalAdicionales = data.adicionales.reduce((s, item) => s + item.precio * (item.cantidad || 1), 0);
+    doc.text(formatPrice(subtotalAdicionales), pageWidth - margin - 2, currentY, { align: "right" });
+
+    currentY += 6;
   }
 
   // RENDERIZAR ITEMS PERSONALIZADOS - SIN PRECIOS
@@ -415,7 +429,21 @@ export async function generarCotizacionPDF(data: CotizacionData): Promise<Blob> 
       currentY += 5;
     });
 
-    currentY += 3;
+    currentY += 2;
+    doc.setDrawColor(...COLORS.gold);
+    doc.setLineWidth(0.3);
+    doc.line(margin, currentY, pageWidth - margin, currentY);
+    currentY += 5;
+    doc.setTextColor(...COLORS.textSecondary);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text("Subtotal personalizados", margin + 2, currentY);
+    doc.setTextColor(...COLORS.gold);
+    doc.setFont("helvetica", "bold");
+    const subtotalPersonalizados = data.itemsManuales.reduce((s, item) => s + item.precio * (item.cantidad || 1), 0);
+    doc.text(formatPrice(subtotalPersonalizados), pageWidth - margin - 2, currentY, { align: "right" });
+
+    currentY += 6;
   }
 
   // ════════════════════════════════════════════════════════════
@@ -939,8 +967,6 @@ export async function generarPresupuestoPublicoPDF(data: PresupuestoPublicoData)
       doc.setFontSize(9);
       const cantTxt = a.qty > 1 ? `  ×${a.qty}` : "";
       doc.text(`${a.nombre}${cantTxt}`, margin + 6, currentY);
-      doc.setFont("helvetica", "bold");
-      doc.text(formatPrice(a.total), pageWidth - margin - 6, currentY, { align: "right" });
       currentY += 6;
     }
 
@@ -980,8 +1006,6 @@ export async function generarPresupuestoPublicoPDF(data: PresupuestoPublicoData)
       doc.setFontSize(9);
       const cantTxt = item.cantidad > 1 ? `  ×${item.cantidad}` : "";
       doc.text(`${item.nombre}${cantTxt}`, margin + 6, currentY);
-      doc.setFont("helvetica", "bold");
-      doc.text(formatPrice(item.precio * item.cantidad), pageWidth - margin - 6, currentY, { align: "right" });
       currentY += 6;
     }
 
